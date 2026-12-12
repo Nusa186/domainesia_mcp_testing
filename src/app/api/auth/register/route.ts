@@ -3,6 +3,9 @@ import { eq } from "drizzle-orm";
 import bcrypt from "bcryptjs";
 import { createId } from "@paralleldrive/cuid2";
 import { db, users } from "@/db";
+import { buildSessionCookieHeader } from "@/lib/mcp-auth";
+
+export const runtime = "nodejs";
 
 export async function POST(request: Request) {
   try {
@@ -33,7 +36,9 @@ export async function POST(request: Request) {
 
     const { password: _password, ...userWithoutPassword } = user;
     void _password;
-    return NextResponse.json(userWithoutPassword);
+    const response = NextResponse.json(userWithoutPassword);
+    response.headers.set("Set-Cookie", buildSessionCookieHeader(user.id, request));
+    return response;
   } catch (error: unknown) {
     console.error("Register error:", error);
     const message = error instanceof Error ? error.message : "Unknown error";

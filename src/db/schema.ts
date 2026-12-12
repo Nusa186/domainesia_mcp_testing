@@ -67,8 +67,31 @@ export const financialReports = pgTable("FinancialReport", {
     .$onUpdate(() => new Date()),
 });
 
+export const mcpOAuthTokens = pgTable("mcp_oauth_tokens", {
+  id: text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID()),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  code: text("code").unique(),
+  accessToken: text("access_token").unique(),
+  refreshToken: text("refresh_token").unique(),
+  codeChallenge: text("code_challenge"),
+  codeChallengeMethod: text("code_challenge_method"),
+  clientId: text("client_id").default("mcp-default-client"),
+  redirectUri: text("redirect_uri"),
+  expiresAt: timestamp("expires_at"),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at")
+    .defaultNow()
+    .notNull()
+    .$onUpdate(() => new Date()),
+});
+
 export const usersRelations = relations(users, ({ many }) => ({
   reports: many(financialReports),
+  mcpOAuthTokens: many(mcpOAuthTokens),
 }));
 
 export const financialReportsRelations = relations(
@@ -76,6 +99,16 @@ export const financialReportsRelations = relations(
   ({ one }) => ({
     user: one(users, {
       fields: [financialReports.userId],
+      references: [users.id],
+    }),
+  }),
+);
+
+export const mcpOAuthTokensRelations = relations(
+  mcpOAuthTokens,
+  ({ one }) => ({
+    user: one(users, {
+      fields: [mcpOAuthTokens.userId],
       references: [users.id],
     }),
   }),

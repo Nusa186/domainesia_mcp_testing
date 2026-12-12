@@ -34,8 +34,8 @@ function LoginContent() {
       const user = await response.json();
       login(user);
 
-      if (callbackUrl) {
-        router.push(decodeURIComponent(callbackUrl));
+      if (callbackUrl && callbackUrl.startsWith('/') && !callbackUrl.startsWith('//')) {
+        router.push(callbackUrl);
       } else {
         router.push('/dashboard');
       }
